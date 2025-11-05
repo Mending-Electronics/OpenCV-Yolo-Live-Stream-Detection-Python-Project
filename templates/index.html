@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analyse vidéo YOLO</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootswatch/5.3.8/flatly/bootstrap.min.css" integrity="sha512-6cPfXE7P+s3gLoNVw8XfKNI3nc0kKcDIhZzlFp81ZLRcueIq2ayKiHcT9YT7Z+q0+61MKhvVaSaV5PmG7jEsKA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.13.1/font/bootstrap-icons.min.css" integrity="sha512-t7Few9xlddEmgd3oKZQahkNI4dS6l80+eGEzFQiqtyVYdvcSG2D3Iub77R20BdotfRPA9caaRkg1tyaJiPmO0g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+  {% raw %}
+  <div id="app" class="container py-4">
+    <h1 class="mb-4 text-center"><i class="bi bi-camera-video"></i> Analyse vidéo YOLO</h1>
+
+    <!-- Choix de la source -->
+    <div class="mb-4">
+      <label class="form-label">Source vidéo :</label>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" id="live" value="live" v-model="source">
+        <label class="form-check-label" for="live">Flux direct (Webcam)</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" id="file" value="file" v-model="source">
+        <label class="form-check-label" for="file">Importer une vidéo</label>
+      </div>
+
+      <div v-if="source === 'file'" class="mt-3">
+        <input type="file" class="form-control" accept="video/*" @change="handleFileUpload">
+        <div v-if="uploading" class="form-text text-info mt-1"><i class="bi bi-cloud-upload"></i> Téléversement en cours...</div>
+        <div v-if="uploadedPath && !uploading" class="form-text text-success mt-1"><i class="bi bi-check-circle"></i> Fichier prêt.</div>
+      </div>
+    </div>
+
+    <!-- Liste des objets à détecter -->
+    <div class="mb-4">
+      <label class="form-label">Objets à détecter :</label>
+      <select class="form-select" multiple size="8" v-model="selectedObjects">
+        <option v-for="obj in objects" :key="obj" :value="obj">{{ obj }}</option>
+      </select>
+      <div class="form-text">Maintenir Ctrl/Cmd pour sélectionner plusieurs éléments</div>
+    </div>
+
+    <!-- Boutons de contrôle -->
+    <div class="mb-4 text-center">
+      <button class="btn btn-primary me-2" :disabled="starting || (source==='file' && !uploadedPath)" @click="startDetection">
+        <i class="bi bi-play-circle me-2"></i>
+        <span v-if="starting">Démarrage...</span>
+        <span v-else>Démarrer l'analyse</span>
+      </button>
+      <button class="btn btn-outline-danger me-2" :disabled="!videoStarted" @click="stopDetection">
+        <i class="bi bi-stop-circle"></i> Arrêter
+      </button>
+    </div>
+
+    <!-- Visionneuse vidéo -->
+    <div class="mb-4 text-center">
+      <div class="position-relative d-inline-block" v-if="videoStarted">
+        <img :src="streamUrl" alt="Flux d'analyse" class="img-fluid rounded shadow border" style="max-height: 520px;" @error="handleStreamError">
+      </div>
+      <div v-else class="text-muted">La vidéo s'affichera ici une fois l'analyse lancée.</div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.5.22/vue.global.min.js" integrity="sha512-9pgCGZQFu7n9zOnAzjxPAWt6Fv23ZyzXUK4wul+72qKUIb9lq5ljNRQaXg/qR7PbXyh0nVuNtg/FwmBtPPqLPQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  {% endraw %}
+  
+    <script src="{{url_for('static', filename='vue/app.vue')}}" type="text/javascript"></script>
+
+</body>
+</html>
